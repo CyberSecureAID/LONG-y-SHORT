@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Examen 17 — Qué es Long (Largo) y Short (Corto)?</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-dark:#07060a;
+  --panel:#0b0b10;
+  --gold:#c9a83a;
+  --muted:#bfc6cf;
+  --success:#16a34a; /* Verde brillante */
+  --danger:#ef4444; /* Rojo suave */
+  --card-radius:12px;
+}
+
+/* Reset & base */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg-dark),#0a0810);color:#e9f2ff;font-family:Inter,system-ui,Arial,-apple-system;}
+a{color:inherit}
+.container{max-width:980px;margin:12px auto;padding:12px}
+
+/* Header minimal */
+.header{
+  display:flex;align-items:center;justify-content:center;padding:12px 16px;border-radius:var(--card-radius);
+  background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.06));
+  border:1px solid rgba(255,255,255,0.02);
+}
+.header h1{margin:0;font-family:Merriweather,serif;font-size:18px;color:var(--gold)}
+
+/* Card */
+.card{margin-top:14px;padding:12px;border-radius:var(--card-radius);background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.06));border:1px solid rgba(255,255,255,0.02)}
+.input-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.input-row input[type="text"]{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);background:rgba(255,255,255,0.02);color:var(--muted)}
+.center{display:flex;justify-content:center;align-items:center}
+
+/* Start button centered (Golden consistency) */
+/* Botones principales, de descarga y cerrar usan este estilo uniforme */
+.start-btn, #downloadCert, #closeCert{ 
+  margin-top:10px;padding:12px 18px;border-radius:999px;border:none;
+  background:linear-gradient(90deg,var(--gold),#ffd86b);
+  color:#0b0a12;font-weight:700;cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,0.45);
+  transition:all .15s ease-out;
+}
+.start-btn:active, #downloadCert:active, #closeCert:active{
+  transform:scale(0.98); box-shadow:0 2px 7px rgba(0,0,0,0.3);
+}
+
+/* Progress */
+.progress{margin-top:12px;display:flex;align-items:center;gap:10px;color:var(--muted)}
+.bar{flex:1;height:10px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,#e6cd6d,#ffd86b);transition:width .4s ease}
+
+/* Quiz area */
+.quiz{margin-top:16px;display:block}
+.question-card{padding:14px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(0,0,0,0.04));border:1px solid rgba(255,255,255,0.02);box-shadow:0 12px 30px rgba(2,2,8,0.45);margin-bottom:12px}
+.q-head{display:flex;gap:10px;align-items:flex-start}
+.lock{width:44px;height:44px;border-radius:8px;background:rgba(201,168,58,0.08);display:grid;place-items:center;border:1px solid rgba(255,255,255,0.02)}
+.q-num{font-weight:700;color:var(--gold);font-size:13px}
+.q-text{font-size:16px;color:#eaf1ff;line-height:1.5;margin-top:4px}
+
+/* Options (Uniforme y Dorado - Solución a desbalance Verdadero/Falso) */
+.options{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.option{
+  flex:1 1 140px;padding:12px 10px;border-radius:10px;text-align:center;cursor:pointer;font-weight:700;
+  color:var(--gold);
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(201,168,58,0.1); 
+  box-shadow:0 3px 6px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+  transition:all .1s ease;
+}
+.option:hover{
+  border:1px solid var(--gold);
+}
+.option:focus{
+  outline:2px solid rgba(201,168,58,0.4);
+  outline-offset:2px;
+  box-shadow:0 0 12px rgba(201,168,58,0.25);
+}
+.option:active{
+  transform:translateY(1px);
+  box-shadow:0 1px 3px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* Feedback */
+.option.correct{background:linear-gradient(135deg,#10b981,#34d399);color:#051217;border:1px solid #10b981;box-shadow:0 0 16px rgba(16,185,129,0.35)}
+.option.incorrect{background:linear-gradient(135deg,#f87171,#ef4444);color:#1c0711;border:1px solid #f87171;box-shadow:0 0 16px rgba(239,68,68,0.35)}
+
+
+/* Results / Review area */
+.results{margin-top:14px;padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(0,0,0,0.06));border:1px solid rgba(255,255,255,0.02);display:none}
+.score{font-weight:900;font-size:34px;background:linear-gradient(90deg,#4ade80,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.review-list{
+  margin-top:16px; 
+  display:flex;flex-direction:column;gap:14px; 
+  max-height:400px; 
+  overflow:auto;padding-right:8px;
+}
+
+/* Review item (Mejorado y espacioso) */
+.review-item{
+  padding:14px; 
+  border-radius:10px;
+  background:linear-gradient(180deg,rgba(255,255,255,0.01),rgba(0,0,0,0.03));
+  border:1px solid rgba(255,255,255,0.02);
+}
+.review-top{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;
+  flex-wrap: wrap; 
+}
+.review-title{
+  font-weight:700;
+  line-height:1.4; 
+  flex-grow: 1; 
+  padding-right: 10px;
+}
+.review-actions{
+  display:flex;gap:12px;
+  align-items:center;
+  flex-shrink: 0; 
+}
+/* Study button (Ahora uniforme y estético) */
+.study-btn{
+  padding:8px 14px; 
+  border-radius:999px; 
+  border:1px solid var(--gold);
+  background:rgba(201,168,58,0.1);
+  color:var(--gold);
+  font-weight:600;
+  cursor:pointer;
+  font-size: 13px; 
+  white-space: nowrap; 
+  transition: background .15s ease;
+}
+.study-btn:hover {
+  background:rgba(201,168,58,0.25);
+}
+
+/* Mejoras en el área de estudio (explicación) */
+.explanation{
+  margin-top:16px; 
+  color:var(--muted);
+  font-size:15px; 
+  line-height:1.7; 
+  padding:0; 
+  display:none;
+  max-width: 100%; 
+}
+.explanation strong { 
+  font-weight: 700;
+  color: var(--gold);
+}
+
+
+/* Footer actions */
+.footer-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.small-btn{padding:8px 10px;border-radius:8px;border:none;background:rgba(255,255,255,0.03);color:var(--muted);cursor:pointer}
+
+
+/* Certificate Modal (CORRECCIÓN CRÍTICA DE ENCUADRE Y SCROLL) */
+#certificateModal{
+  display:none;
+  position:fixed;
+  inset:0;
+  place-items:center;
+  z-index:9999;
+  background:rgba(0,0,0,0.6);
+  padding: 10px; /* Asegurar espacio alrededor en móviles */
+}
+/* CRITICAL FIX: Add max-height and overflow-y to the inner modal content */
+#certificateModal > div {
+  width:92%;
+  max-width:960px;
+  background:#fff;
+  padding:12px;
+  border-radius:8px;
+  margin:auto;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  max-height: 96vh; /* Limitar altura al 96% del viewport */
+  overflow-y: auto; /* Permitir scroll vertical si excede la altura */
+}
+#certCanvas{
+  width:100%;
+  height:auto;
+  border-radius:6px;
+  display:block;
+}
+
+/* Accessibility: respects reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+/* Responsive */
+@media (max-width:720px){
+  .container{padding:10px}
+  .q-text{font-size:15px}
+  .option{flex:1 1 48%}
+  .review-list{max-height:260px}
+  .start-btn{width:100%}
+  .review-actions{
+    flex-direction: column; 
+    align-items: flex-end;
+    gap: 6px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="container" role="main">
+  <header class="header" role="banner" aria-label="Encabezado">
+    <h1>Examen 17 — Qué es Long (Largo) y Short (Corto)?</h1>
+  </header>
+
+  <section class="card" aria-labelledby="user-input-label">
+    <div class="input-row">
+      <div style="flex:1;min-width:0">
+        <label id="user-input-label" style="display:block;color:var(--muted);font-size:13px;margin-bottom:6px">Introduce tu nombre</label>
+        <input id="userName" type="text" placeholder="Ej. María Pérez" maxlength="80" aria-label="Nombre completo">
+      </div>
+    </div>
+    <div class="center">
+      <button id="startButton" class="start-btn" aria-live="polite">COMENZAR</button>
+    </div>
+    <div class="progress" aria-hidden="true">
+      <div style="font-size:13px;color:var(--muted)">Progreso</div>
+      <div class="bar" style="flex:1">
+        <div class="fill" id="progressFill" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div>
+      </div>
+      <div id="progressText" style="min-width:70px;text-align:right;font-weight:700;color:var(--muted)">0 / 20</div>
+    </div>
+  </section>
+
+  <main id="quizArea" class="quiz" aria-live="polite" style="display:none"></main>
+
+  <section id="resultsArea" class="results" aria-live="polite">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:13px;color:var(--muted)">Resultados</div>
+        <div class="score" id="finalScore">0%</div>
+        <div id="statusText" style="font-weight:800;margin-top:6px;color:var(--muted)">-</div>
+      </div>
+      <div style="min-width:160px">
+        <button id="retryBtn" class="small-btn">Volver a intentar</button>
+      </div>
+    </div>
+
+    <div class="review-list" id="reviewList" aria-live="polite"></div>
+
+    <div class="footer-actions">
+      <button id="viewCertBtn" class="start-btn">Ver Certificado</button>
+    </div>
+  </section>
+</div>
+
+<div id="certificateModal" role="dialog" aria-modal="true">
+  <div>
+    <canvas id="certCanvas" width="1200" height="850" style="width:100%;height:auto;border-radius:6px;display:block"></canvas>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+      <button id="closeCert">Cerrar</button>
+      <button id="downloadCert">Descargar PNG</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* --- Questions array: TEMA: Qué es Long (Largo) y Short (Corto)? (20 preguntas) --- */
+const questions = [
+  { q: "Una posición 'Long' (Largo) es una apuesta direccional en la que el trader espera que el precio del activo suba.", a: true,
+    explanation_simple: "Abrir una posición Long significa comprar un activo con la expectativa de venderlo más caro en el futuro, obteniendo beneficio de la subida del precio.\nEnseñanza: El Long es la forma más tradicional de invertir o hacer trading." },
+  { q: "Para abrir una posición 'Short' (Corto), un trader debe primero poseer físicamente el activo que va a vender.", a: false,
+    explanation_simple: "En el trading de corto (ventas en corto), el trader pide prestado el activo a un bróker para venderlo inmediatamente a un precio alto. Luego, espera comprarlo de vuelta (cubrir el corto) a un precio más bajo para devolverlo y quedarse con la diferencia.\nEnseñanza: La venta en corto es una operación apalancada que requiere la intermediación de un bróker." },
+  { q: "La ganancia potencial máxima de una posición Long es ilimitada, mientras que la pérdida potencial máxima está limitada al precio de compra.", a: true,
+    explanation_simple: "Si abres un Long, el precio puede subir indefinidamente (ganancia ilimitada). La pérdida máxima es el 100% de la inversión si el precio cae a cero, por lo que está limitada.\nEnseñanza: En un Long, el riesgo es limitado y la recompensa es potencialmente ilimitada." },
+  { q: "La ganancia potencial máxima de una posición Short es ilimitada, y la pérdida potencial también es ilimitada.", a: false,
+    explanation_simple: "La ganancia máxima de un Short es limitada al 100% de la inversión (si el precio cae a cero). Sin embargo, la pérdida potencial es ilimitada, ya que el precio puede subir indefinidamente, y el trader debe comprar de vuelta para cerrar el corto.\nEnseñanza: En un Short, la recompensa es limitada y el riesgo es potencialmente ilimitado." },
+  { q: "El término 'cubrir el corto' (Covering the Short) se refiere a la acción de vender un activo que se tenía en una posición Short.", a: false,
+    explanation_simple: "El término 'cubrir el corto' se refiere a la acción de COMPRAR de nuevo el activo que se vendió inicialmente en corto. Al comprarlo, se cierra el ciclo de la operación y se devuelve el activo prestado al bróker.\nEnseñanza: Un Short se abre vendiendo y se cierra comprando; un Long se abre comprando y se cierra vendiendo." },
+  { q: "El punto de equilibrio (break-even point) de una posición Long se alcanza cuando el precio de venta es igual al precio de compra inicial.", a: true,
+    explanation_simple: "El break-even en un Long (sin contar comisiones) es el precio al que el trader puede vender el activo sin obtener ganancia ni incurrir en pérdida, es decir, al mismo precio que compró.\nEnseñanza: Las comisiones de bróker y el spread mueven ligeramente el punto de equilibrio." },
+  { q: "El stop loss en una posición Long debe colocarse en un precio superior al precio de entrada para proteger las ganancias.", a: false,
+    explanation_simple: "En una posición Long, el stop loss se coloca en un precio INFERIOR al precio de entrada. Su propósito es limitar las pérdidas si el mercado se mueve en contra de la expectativa de subida.\nEnseñanza: El stop loss es una herramienta de gestión de riesgo, no de protección de ganancias." },
+  { q: "Si un trader abre un Short en una acción que paga dividendos, generalmente es responsable de pagar ese dividendo al prestamista de la acción.", a: true,
+    explanation_simple: "Cuando se vende en corto, el trader ha vendido las acciones de otra persona. Si se declara un dividendo mientras el corto está abierto, el trader es responsable de pagar una cantidad equivalente al dividendo al propietario real de las acciones (el prestamista).\nEnseñanza: Este es un costo o riesgo adicional asociado a las ventas en corto de acciones." },
+  { q: "En Forex, abrir una posición Long en el par EUR/USD significa que el trader está comprando euros y vendiendo dólares simultáneamente.", a: true,
+    explanation_simple: "En cualquier par de divisas, el primer activo (la divisa base, EUR) se compra al abrir el Long, y el segundo activo (la divisa cotizada, USD) se vende simultáneamente para financiar la compra.\nEnseñanza: Un Long en un par siempre es un Long en la primera divisa y un Short en la segunda." },
+  { q: "Los traders que abren posiciones Long son comúnmente llamados 'osos' (Bears), porque buscan que el precio caiga.", a: false,
+    explanation_simple: "Los traders que abren posiciones Long se denominan 'toros' (Bulls) y representan el optimismo y la fuerza compradora que empuja el mercado hacia arriba. Los 'osos' (Bears) son quienes abren Short, esperando una caída.\nEnseñanza: El 'mercado alcista' (Bull Market) sube, y el 'mercado bajista' (Bear Market) cae." },
+  { q: "Una 'liquidación' de una posición Short ocurre cuando el bróker compra las acciones en el mercado para cerrar el corto del trader, debido a que este no cumple con los requisitos de margen.", a: true,
+    explanation_simple: "Una liquidación (Margin Call/Liquidation) es una venta forzosa (en el caso de Long) o una compra forzosa (en el caso de Short) realizada por el bróker. Ocurre cuando las pérdidas del trader reducen su capital por debajo del margen de mantenimiento requerido, obligando a cerrar la posición.\nEnseñanza: Es la peor forma de cerrar una operación, ya que se realiza para limitar el riesgo del bróker." },
+  { q: "El término 'Buy to Close' (Comprar para Cerrar) se utiliza para cerrar una posición Long previamente abierta.", a: false,
+    explanation_simple: "El término 'Buy to Close' se utiliza para cerrar una posición SHORT. Una posición Long se cierra con un 'Sell to Close' (Vender para Cerrar).\nEnseñanza: Se trata de la operación opuesta a la que se usó para abrir la posición." },
+  { q: "La venta en corto es más común en mercados spot sin apalancamiento.", a: false,
+    explanation_simple: "La venta en corto casi siempre está ligada a instrumentos apalancados como futuros, CFD o cuentas de margen, ya que requiere pedir prestado el activo. En el trading spot tradicional, solo se puede operar Long (comprar y esperar que suba).\nEnseñanza: El apalancamiento es lo que permite apostar contra el mercado sin poseer el activo." },
+  { q: "Si un trader entra en Long en un activo a $100 y el precio sube a $110, su rendimiento (ROI) es del 10%.", a: true,
+    explanation_simple: "El rendimiento se calcula como (Precio de Venta - Precio de Compra) / Precio de Compra. ($110 - $100) / $100 = $10 / $100 = 0.10, o 10%.\nEnseñanza: El Long es una ganancia lineal sobre el cambio de precio positivo." },
+  { q: "Si un trader entra en Short en un activo a $100 y el precio cae a $90, su rendimiento (ROI) es del -10%.", a: false,
+    explanation_simple: "El rendimiento en un Short es la misma fórmula, pero el 'Precio de Venta' inicial es $100 y el 'Precio de Compra' final es $90. La ganancia es $10. La inversión inicial es lo que cubrió la venta en corto. La ganancia es del 10%.\nEnseñanza: El Short busca obtener beneficio de una caída de precio, por lo que el resultado en este caso es positivo." },
+  { q: "Un 'Short Squeeze' (apretón de cortos) es una situación donde los traders Long se ven obligados a vender debido a una caída repentina.", a: false,
+    explanation_simple: "Un Short Squeeze ocurre cuando el precio de un activo sube de forma brusca, obligando a los traders que estaban en SHORT (apostando a la baja) a comprar rápidamente para 'cubrir' sus cortos, lo que a su vez empuja el precio aún más al alza en un ciclo de retroalimentación positivo.\nEnseñanza: Este fenómeno es impulsado por los 'bears' que entran en pánico y se ven forzados a convertirse en compradores." },
+  { q: "Cuando un trader está en Long, su principal riesgo es la subida de tasas de interés, lo que aumenta el costo del préstamo.", a: false,
+    explanation_simple: "El principal riesgo en un Long es que el precio del activo caiga, lo que resulta en una pérdida directa. El riesgo de tipos de interés altos es más relevante para los Short sellers o para el costo de las operaciones apalancadas, no para la operación Long básica.\nEnseñanza: En un Long, lo que duele es que el activo valga menos de lo que se pagó por él." },
+  { q: "Los traders utilizan el 'Take Profit' (Toma de Ganancias) en una posición Short estableciendo un precio superior al precio de entrada.", a: false,
+    explanation_simple: "El Take Profit en un Short se coloca en un precio INFERIOR al precio de entrada. Esto se debe a que la ganancia en un Short se obtiene cuando el precio cae. El cierre (la compra) ocurre a un precio más bajo.\nEnseñanza: Tanto Long como Short usan el Take Profit para asegurar ganancias una vez alcanzado el objetivo." },
+  { q: "El 'Market Maker' (creador de mercado) es la entidad que, generalmente, presta el activo a los traders que desean abrir una posición Short.", a: false,
+    explanation_simple: "Aunque los Market Makers participan en la liquidez, las acciones o activos para la venta en corto son prestados típicamente por el bróker o por otros clientes del bróker que tienen esos activos en sus cuentas de margen (préstamos de valores).\nEnseñanza: El bróker actúa como intermediario facilitando la operación de préstamo." },
+  { q: "La ventaja de una posición Long sobre una Short es que el tiempo (decay) siempre juega a favor del comprador del activo.", a: false,
+    explanation_simple: "El tiempo (o 'decay') no siempre juega a favor del comprador. En activos como las opciones o algunos instrumentos apalancados (CFD/futuros con altas tasas de financiación), el tiempo puede ser un factor de costo para cualquier posición, Long o Short. La posición Long clásica no tiene un coste intrínseco de tiempo a menos que use apalancamiento.\nEnseñanza: El concepto de 'decay' es más relevante en el trading con derivados." }
+];
+
+/* --- State --- */
+let order = [];
+let current = 0;
+let answers = [];
+let userName = '';
+let passed = false;
+/* Generar un ID simple y único para el certificado (ej: 8 caracteres alfanuméricos) */
+function generateCertId() {
+  const S = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  return Array.from({length:8}, ()=>S.charAt(Math.floor(Math.random()*S.length))).join('');
+}
+let uniqueCertId = '';
+
+
+/* --- Helpers --- */
+function simpleShuffle(n){
+  const arr = Array.from({length:n},(_,i)=>i);
+  for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
+
+/* render question */
+function renderQuestion(idx){
+  const qi = order[idx];
+  const Q = questions[qi];
+  const container = document.getElementById('quizArea');
+  container.innerHTML = '';
+  const card = document.createElement('article');
+  card.className = 'question-card';
+  card.innerHTML = `
+    <div class="q-head">
+      <div class="lock" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2" fill="rgba(0,0,0,0.12)"/><path d="M7 10V7a5 5 0 0 1 10 0v3" stroke="${getComputedStyle(document.documentElement).getPropertyValue('--gold')||'#c9a83a'}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div style="flex:1">
+        <div class="q-num">Pregunta ${idx+1} / ${questions.length}</div>
+        <div class="q-text">${Q.q}</div>
+      </div>
+    </div>
+    <div class="options" role="group" aria-label="Opciones">
+      <button class="option" data-val="true" aria-pressed="false">Verdadero</button>
+      <button class="option" data-val="false" aria-pressed="false">Falso</button>
+    </div>
+  `;
+  container.appendChild(card);
+
+  // handlers
+  card.querySelectorAll('.option').forEach(opt=>{
+    opt.addEventListener('click', ()=> handleAnswer(opt, idx));
+  });
+
+  // update progress
+  document.getElementById('progressFill').style.width = `${Math.round(((idx+1) / questions.length)*100)}%`;
+  document.getElementById('progressText').textContent = `${idx+1} / ${questions.length}`;
+  // focus first option for accessibility
+  const firstOpt = card.querySelector('.option');
+  if(firstOpt) firstOpt.focus();
+}
+
+/* handle answer */
+function handleAnswer(btn, idx){
+  const val = btn.getAttribute('data-val') === 'true';
+  answers[idx] = val;
+  // immediate visual feedback
+  const correct = (val === questions[order[idx]].a);
+  btn.classList.add(correct? 'correct':'incorrect');
+  // short delay then next
+  setTimeout(()=>{
+    if(current < questions.length - 1){
+      current++;
+      renderQuestion(current);
+    } else {
+      finishExam();
+    }
+  }, 280);
+}
+
+/* finish and show review (only after exam ends) */
+function finishExam(){
+  // compute
+  let correctCount = 0;
+  for(let i=0;i<order.length;i++){
+    const qi = order[i];
+    if(answers[i] === questions[qi].a) correctCount++;
+  }
+  const score = Math.round((correctCount / questions.length) * 100);
+  passed = score >= 80;
+  document.getElementById('finalScore').textContent = score + '%';
+  document.getElementById('statusText').textContent = passed ? 'APROBADO' : 'COMPLETADO';
+  document.getElementById('quizArea').style.display = 'none'; // hide quiz
+  document.getElementById('resultsArea').style.display = 'block';
+
+  // Generate unique ID on finish (only once)
+  if(!uniqueCertId) uniqueCertId = generateCertId();
+
+  // Build review list: show both correct and incorrect but grouped (incorrect first)
+  const reviewList = document.getElementById('reviewList');
+  reviewList.innerHTML = '';
+
+  // Helper to add item (now using explanation_simple as it's the extended text)
+  function addReviewItem(i, correctFlag){
+    const qi = order[i];
+    const q = questions[qi];
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    // Replace '\n' with <br> and wrap "Enseñanza:" in <strong>
+    const explanationHtml = q.explanation_simple.replace(/Enseñanza:/g, '<strong>Enseñanza:</strong>').replace(/\n/g, '<br>');
+
+    item.innerHTML = `
+      <div class="review-top">
+        <div style="max-width:70%"><div class="review-title">${i+1}. ${q.q}</div></div>
+        <div class="review-actions">
+          <div style="font-weight:900;color:${correctFlag? '#16a34a':'#ef4444'}">${correctFlag? 'Correcto':'Incorrecto'}</div>
+          <button class="study-btn" data-qi="${qi}" aria-expanded="false">Toca aquí para estudiar sobre este tema</button>
+        </div>
+      </div>
+      <div class="explanation" id="exp-${qi}">${explanationHtml}</div>
+    `;
+    reviewList.appendChild(item);
+
+    // attach toggle
+    const btn = item.querySelector('.study-btn');
+    const exp = item.querySelector('.explanation');
+    btn.addEventListener('click', ()=>{
+      const isOpen = exp.style.display === 'block';
+      exp.style.display = isOpen? 'none':'block';
+      btn.setAttribute('aria-expanded', !isOpen);
+      // smooth scroll into view for mobile
+      setTimeout(()=>{ item.scrollIntoView({behavior:'smooth', block:'center'}); }, 120);
+    });
+  }
+
+  // First add incorrect ones so user sees what failed (then correct)
+  const incorrect = [], correct = [];
+  for(let i=0;i<order.length;i++){
+    const qi = order[i];
+    const ok = answers[i] === questions[qi].a;
+    if(!ok) incorrect.push(i); else correct.push(i);
+  }
+  incorrect.forEach(i => addReviewItem(i, false));
+  correct.forEach(i => addReviewItem(i, true));
+
+  // focus top of review
+  reviewList.scrollTop = 0;
+}
+
+/* start exam */
+document.getElementById('startButton').addEventListener('click', ()=>{
+  const name = document.getElementById('userName').value.trim();
+  if(!name || name.length<2){ alert('Introduce tu nombre (mínimo 2 caracteres).'); return; }
+  userName = name;
+  // prepare order and state
+  order = simpleShuffle(questions.length);
+  answers = new Array(questions.length).fill(null);
+  current = 0;
+  uniqueCertId = ''; // Reset ID on new attempt
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('resultsArea').style.display = 'none';
+  renderQuestion(current);
+});
+
+/* retry */
+document.getElementById('retryBtn').addEventListener('click', ()=>{
+  // reset
+  order = simpleShuffle(questions.length);
+  answers = new Array(questions.length).fill(null);
+  current = 0;
+  uniqueCertId = ''; // Reset ID on new attempt
+  document.getElementById('resultsArea').style.display = 'none';
+  renderQuestion(current);
+});
+
+/* Certificate (new design with texture and institutional text) */
+const certModal = document.getElementById('certificateModal');
+const certCanvas = document.getElementById('certCanvas');
+const ctx = certCanvas.getContext('2d');
+
+function renderCertificate(){
+  // Dimensions
+  const w=1200,h=850;
+  certCanvas.width=w; certCanvas.height=h;
+  
+  // 1. Background (Light color with subtle texture-like pattern)
+  ctx.fillStyle='#f9f9f9'; ctx.fillRect(0,0,w,h);
+  // Add a subtle diagonal texture (optional, basic pattern)
+  ctx.fillStyle='rgba(0,0,0,0.02)';
+  for(let i=0;i<w;i+=20){ ctx.fillRect(i,0,1,h); ctx.fillRect(0,i,w,1); }
+
+
+  // 2. Double Golden Frame
+  const frameInner = 40;
+  const frameOuter = 20;
+  ctx.strokeStyle='#c9a83a'; ctx.lineWidth=6; ctx.strokeRect(frameOuter,frameOuter,w-2*frameOuter,h-2*frameOuter);
+  ctx.strokeStyle='rgba(201,168,58,0.5)'; ctx.lineWidth=1; ctx.strokeRect(frameInner,frameInner,w-2*frameInner,h-2*frameInner);
+
+
+  // 3. Institutional Title (Tema 17)
+  ctx.font='700 32px Merriweather, serif'; ctx.textAlign='center'; ctx.fillStyle='#0b0a12';
+  ctx.fillText('CERTIFICADO DE APROBACIÓN', w/2, 100);
+  
+  // 4. Calculate Score and Status
+  let correctCount=0; for(let i=0;i<order.length;i++){ if(answers[i]===questions[order[i]].a) correctCount++; }
+  const score=Math.round((correctCount/questions.length)*100);
+  const statusText = score >= 80 ? 'APROBADO' : 'DESAPROBADO'; 
+
+  // 5. Institutional Text Block
+  const yStart = 200;
+  ctx.font='22px Inter, sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#333';
+  ctx.fillText('La Academia ExagTraderAcademy certifica que', w/2, yStart);
+  
+  // Student Name
+  ctx.font='bold 44px Merriweather, serif'; ctx.fillStyle='#c9a83a';
+  ctx.fillText(userName, w/2, yStart + 60);
+
+  // Score description
+  ctx.font='22px Inter, sans-serif'; ctx.fillStyle='#333'; 
+  ctx.fillText('ha obtenido una evaluación de:', w/2, yStart + 120);
+
+  // Score Percentage
+  ctx.font='bold 60px Merriweather, serif'; ctx.fillStyle = score>=80? '#16a34a':'#ef4444'; 
+  ctx.fillText(score + '%', w/2, yStart + 200);
+
+  // Status (Aprobado/Desaprobado)
+  ctx.font='bold 24px Inter, sans-serif'; ctx.fillStyle = score>=80? '#16a34a':'#ef4444'; 
+  ctx.fillText(statusText, w/2, yStart + 240);
+  
+  // Detailed text about the content (Tema 17 - Qué es Long (Largo) y Short (Corto)?)
+  ctx.font='16px Inter, sans-serif'; ctx.fillStyle='#333';
+  ctx.fillText('Demostrando dominio de las estrategias Long (Largo) y Short (Corto),', w/2, yStart + 350);
+  ctx.fillText('incluyendo su mecánica, riesgos asociados y aplicación direccional en el trading.', w/2, yStart + 375);
+
+
+  // 6. Signature Block
+  const signatureY = h - 200;
+  ctx.font='bold 22px Merriweather, serif'; ctx.fillStyle='#c9a83a';
+  ctx.fillText('ExagTraderAcademy', w/2, signatureY);
+  ctx.font='14px Inter, sans-serif'; ctx.fillStyle='#333'; 
+  ctx.fillText('Formación en Finanzas y Tecnología Blockchain', w/2, signatureY + 25);
+
+
+  // 7. Date and ID (footer)
+  const footerY = h - 70;
+  const dateStr = new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' });
+  const idStr = `ID: ${uniqueCertId}`;
+  
+  ctx.font='14px Inter, sans-serif'; ctx.fillStyle='#666'; 
+  ctx.textAlign='left'; ctx.fillText(`Fecha de Emisión: ${dateStr}`, frameInner + 10, footerY);
+  ctx.textAlign='right'; ctx.fillText(idStr, w - frameInner - 10, footerY);
+}
+
+document.getElementById('viewCertBtn').addEventListener('click', ()=>{
+  // ensure finished
+  if(document.getElementById('resultsArea').style.display === 'none') finishExam();
+  renderCertificate();
+  certModal.style.display='grid';
+});
+document.getElementById('closeCert').addEventListener('click', ()=> certModal.style.display='none');
+document.getElementById('downloadCert').addEventListener('click', ()=>{
+  const data = certCanvas.toDataURL('image/png');
+  const a = document.createElement('a'); a.href = data; a.download = `certificado-LONG-SHORT-${(userName||'certificado').replace(/\s+/g,'-')}-${uniqueCertId}.png`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+});
+
+/* accessibility */
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape'){ certModal.style.display='none'; } });
+
+</script>
+</body>
+</html>
